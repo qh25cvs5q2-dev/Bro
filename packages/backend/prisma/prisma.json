@@ -1,0 +1,3 @@
+{
+  "seed": "node --loader tsx ./prisma/seed.ts"
+}

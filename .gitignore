@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.example  # Keep this in version control
+packages/**/.env
+packages/**/.env.local
+packages/**/.env.*.local
+!packages/**/.env.example
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Prisma
+prisma/generated/
+prisma/*.db
+prisma/*.db-journal
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sw[nop]
+*~
+.DS_Store
+*.iml
+
+# Runtime
+.cache/
+tmp/
+temp/
+
+# Logs
+logs/
+*.log
+
+# OS
+Thumbs.db

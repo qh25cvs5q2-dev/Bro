@@ -1,0 +1,219 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  SELLER
+  BUYER
+  MODERATOR
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  SOLD
+  ARCHIVED
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+enum AdminLogAction {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  LISTING_CREATED
+  LISTING_UPDATED
+  LISTING_DELETED
+  LISTING_APPROVED
+  LISTING_REJECTED
+  USER_BANNED
+  CATEGORY_CREATED
+  CATEGORY_UPDATED
+  CATEGORY_DELETED
+}
+
+// Core Models
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  passwordHash  String
+  firstName     String?
+  lastName      String?
+  phone         String?
+  avatar        String?
+  bio           String?
+  role          UserRole  @default(BUYER)
+  
+  // Status fields
+  isActive      Boolean   @default(true)
+  isVerified    Boolean   @default(false)
+  isBanned      Boolean   @default(false)
+  
+  // Rating aggregates
+  sellerRating  Float?    @default(5.0)
+  sellerReviewCount Int   @default(0)
+  buyerRating   Float?    @default(5.0)
+  buyerReviewCount Int    @default(0)
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime? // Soft delete
+  
+  // Relations
+  listings      Listing[]
+  sentMessages  Message[] @relation("sender")
+  receivedMessages Message[] @relation("recipient")
+  adminLogs     AdminLog[]
+  
+  @@index([email])
+  @@index([username])
+  @@index([isActive])
+  @@index([isBanned])
+  @@index([createdAt])
+}
+
+model Category {
+  id            String    @id @default(cuid())
+  name          String    @unique
+  slug          String    @unique
+  description   String?
+  icon          String?
+  color         String?
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  listings      Listing[]
+  
+  @@index([slug])
+}
+
+model Listing {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  slug          String    @unique
+  status        ListingStatus @default(DRAFT)
+  
+  // Pricing
+  price         Float
+  currency      String    @default("CHF")
+  originalPrice Float?
+  discount      Int?      // Percentage discount
+  
+  // Location
+  city          String?
+  canton        String?   // Swiss canton
+  postalCode    String?
+  latitude      Float?
+  longitude     Float?
+  
+  // Media
+  thumbnailUrl  String?
+  mediaUrls     String[]  // Array of image URLs
+  
+  // SEO & Search
+  tags          String[]
+  condition     String?   // e.g., "new", "like-new", "used", "fair"
+  
+  // Status & Lifecycle
+  viewCount     Int       @default(0)
+  isFeatured    Boolean   @default(false)
+  isArchived    Boolean   @default(false)
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  publishedAt   DateTime?
+  deletedAt     DateTime? // Soft delete
+  
+  // Relations
+  sellerId      String
+  seller        User      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  messages      Message[]
+  
+  @@index([sellerId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([slug])
+  @@index([city])
+  @@index([canton])
+  @@index([createdAt])
+  @@index([price])
+  @@index([isFeatured])
+  @@index([tags])
+}
+
+model Message {
+  id            String    @id @default(cuid())
+  content       String
+  status        MessageStatus @default(UNREAD)
+  
+  // Media attachments
+  attachmentUrls String[]
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime? // Soft delete
+  
+  // Relations
+  senderId      String
+  sender        User      @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId   String
+  recipient     User      @relation("recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  listingId     String?
+  listing       Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([listingId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AdminLog {
+  id            String    @id @default(cuid())
+  action        AdminLogAction
+  description   String?
+  
+  // What was changed
+  targetType    String    // "user", "listing", "category", etc.
+  targetId      String?
+  changes       Json?     // Store before/after values as JSON
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  
+  // Relations
+  adminId       String?
+  admin         User?     @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  
+  @@index([adminId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([targetType])
+}
