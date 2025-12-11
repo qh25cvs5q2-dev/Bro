@@ -8,9 +8,11 @@ import { assessListingAuthenticity } from '@/lib/authenticity';
 import { getListingById, getSellerById } from '@/lib/db';
 
 export default async function ListingPage({
-  params
+  params,
+  searchParams
 }: {
   params: { id: string };
+  searchParams: { userId?: string };
 }) {
   const listing = await getListingById(params.id);
   if (!listing) notFound();
@@ -18,10 +20,39 @@ export default async function ListingPage({
   const seller = await getSellerById(listing.sellerId);
   if (!seller) notFound();
 
+  const viewerUserId = searchParams.userId ?? 'buyer_maya';
   const authenticity = assessListingAuthenticity(listing);
+
+  const canMessageSeller = listing.status === 'ACTIVE' && viewerUserId !== seller.id;
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
+      {listing.status !== 'ACTIVE' ? (
+        <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className={`badge ${listing.status === 'REJECTED' ? 'badgeWarn' : ''}`}>
+              Moderation: {listing.status}
+            </span>
+            <span className="badge">Visible publicly: no</span>
+          </div>
+          {listing.status === 'PENDING' ? (
+            <div style={{ color: 'var(--muted)', lineHeight: 1.5 }}>
+              This listing is awaiting moderation. It won&apos;t appear in browse/search until an admin approves it.
+            </div>
+          ) : listing.status === 'REJECTED' ? (
+            <div style={{ color: 'var(--muted)', lineHeight: 1.5 }}>
+              This listing was rejected by an admin.
+              {listing.moderationReason ? (
+                <>
+                  {' '}
+                  Reason: <span style={{ color: 'var(--text)' }}>{listing.moderationReason}</span>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="card" style={{ padding: 16, display: 'grid', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
@@ -46,7 +77,9 @@ export default async function ListingPage({
           <div>{listing.description}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <span className={`badge ${authenticity.status === 'ok' ? 'badgeOk' : 'badgeWarn'}`}>
-              {authenticity.status === 'ok' ? 'Authenticity: likely genuine' : 'Authenticity: needs review'}
+              {authenticity.status === 'ok'
+                ? 'Authenticity: likely genuine'
+                : 'Authenticity: needs review'}
             </span>
             {authenticity.reasons.slice(0, 2).map((r) => (
               <span key={r} className="badge">
@@ -66,7 +99,19 @@ export default async function ListingPage({
             </Link>
             <SellerTrust seller={seller} />
           </div>
-          <ReportButton target={{ type: 'seller', id: seller.id }} />
+          <div style={{ display: 'grid', gap: 8, justifyItems: 'end' }}>
+            {canMessageSeller ? (
+              <Link
+                className="button"
+                href={`/messages/thread?userId=${encodeURIComponent(
+                  viewerUserId
+                )}&listingId=${encodeURIComponent(listing.id)}&with=${encodeURIComponent(seller.id)}`}
+              >
+                Message seller
+              </Link>
+            ) : null}
+            <ReportButton target={{ type: 'seller', id: seller.id }} />
+          </div>
         </div>
       </section>
     </div>

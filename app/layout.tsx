@@ -32,6 +32,15 @@ export default function RootLayout({
               <Link href="/" className="navLink">
                 Browse
               </Link>
+              <Link href="/messages/inbox" className="navLink">
+                Inbox
+              </Link>
+              <Link href="/messages/outbox" className="navLink">
+                Outbox
+              </Link>
+              <Link href="/admin/moderation" className="navLink">
+                Admin
+              </Link>
             </nav>
           </div>
         </header>
