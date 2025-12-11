@@ -1,0 +1,7 @@
+# robots.txt for Bricabroc
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://bricabroc.ch/sitemap.xml
