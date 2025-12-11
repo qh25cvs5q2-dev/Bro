@@ -1,0 +1,26 @@
+{
+  "name": "bricabroc",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "pnpm --filter @bricabroc/api prisma generate",
+    "predev": "pnpm --filter @bricabroc/env build",
+    "dev": "concurrently -n web,api -c green,blue \"pnpm --filter @bricabroc/web dev\" \"pnpm --filter @bricabroc/api dev\"",
+    "dev:web": "pnpm --filter @bricabroc/env build && pnpm --filter @bricabroc/web dev",
+    "dev:api": "pnpm --filter @bricabroc/env build && pnpm --filter @bricabroc/api dev",
+    "build": "pnpm -r build",
+    "start": "concurrently -n web,api -c green,blue \"pnpm --filter @bricabroc/web start\" \"pnpm --filter @bricabroc/api start\"",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2"
+  }
+}
