@@ -1,0 +1,32 @@
+{
+  "name": "@bricabroc/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "predev": "pnpm --filter @bricabroc/env build",
+    "dev": "node ../../scripts/withRootEnv.mjs next dev",
+    "prebuild": "pnpm --filter @bricabroc/env build",
+    "build": "node ../../scripts/withRootEnv.mjs next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@bricabroc/env": "workspace:*",
+    "next": "14.2.20",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "14.2.20",
+    "eslint-config-prettier": "^9.1.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2"
+  }
+}
